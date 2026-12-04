@@ -128,4 +128,5 @@ class AboutDialog(QDialog):
         line = QFrame()
         line.setFixedHeight(1)
         line.setStyleSheet(f"background:{C['border']}; border:none;")
+
         return line
