@@ -250,6 +250,7 @@ class Sidebar(QWidget):
             f"color:{C['text_muted']}; font-size:{F['label']}pt; "
             f"font-weight:600; padding:8px 8px 4px; letter-spacing:1px;"
         )
+        
         return lbl
 
     @staticmethod
