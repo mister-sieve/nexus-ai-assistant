@@ -150,12 +150,16 @@ class Sidebar(QWidget):
 
         # Action buttons: always visible, bottom of sidebar
         root.addWidget(self._hr())
-        # Order: Settings, Clear Chat, Export Report, Reset Progress, About
+        # Order: Settings, Clear Chat, Export Report, Reset Progress, About.
+        # All built the same way so icons and text line up. (About used
+        # " ℹ️  About": a leading space plus ℹ️, which Windows draws as a
+        # narrow "i", so it sat out of line with the buttons above.)
         for label, signal in (
             ("⚙️  Settings", self.settings_requested),
             ("🗑️  Clear Chat", self.clear_chat_requested),
             ("📑  Export Report", self.export_report_requested),
             ("🔄  Reset Progress", self.reset_progress_requested),
+            ("📘  About", self.about_requested),
         ):
             btn = QPushButton(label)
             btn.setCursor(Qt.PointingHandCursor)
@@ -163,13 +167,6 @@ class Sidebar(QWidget):
             btn.setStyleSheet(self._inactive_style())
             btn.clicked.connect(signal.emit)
             root.addWidget(btn)
-
-        about_btn = QPushButton(" ℹ️  About")
-        about_btn.setCursor(Qt.PointingHandCursor)
-        about_btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        about_btn.setStyleSheet(self._inactive_style())
-        about_btn.clicked.connect(self.about_requested.emit)
-        root.addWidget(about_btn)
 
         # Developer credit — small, muted, centered
         credit_lbl = QLabel("Developed by Mr. Siev E")
