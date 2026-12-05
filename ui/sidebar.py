@@ -150,23 +150,17 @@ class Sidebar(QWidget):
 
         # Action buttons: always visible, bottom of sidebar
         root.addWidget(self._hr())
-        # Order: Settings, Clear Chat, Reset Progress, Export Report, About.
-        # All built the same way so icons and text line up. (About used
-        # " ℹ️  About": a leading space plus ℹ️, which Windows draws as a
-        # narrow "i", so it sat out of line with the buttons above.)
-        for label, signal in (
-            ("⚙️  Settings", self.settings_requested),
-            ("🗑️  Clear Chat", self.clear_chat_requested),
-            ("🔄  Reset Progress", self.reset_progress_requested),
-            ("📑  Export Report", self.export_report_requested),
-            ("📘  About", self.about_requested),
-        ):
-            btn = QPushButton(label)
-            btn.setCursor(Qt.PointingHandCursor)
-            btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            btn.setStyleSheet(self._inactive_style())
-            btn.clicked.connect(signal.emit)
-            root.addWidget(btn)
+        # Order: Settings, Clear Chat, Reset Progress, Export Report, About
+        others = (
+            ("⚙️", "Settings", self.settings_requested),
+            ("🗑️", "Clear Chat", self.clear_chat_requested),
+            ("🔄", "Reset Progress", self.reset_progress_requested),
+            ("📑", "Export Report", self.export_report_requested),
+        )
+        for emoji, label, signal in others:
+            root.addWidget(self._action_button(f"{emoji}  {label}", signal))
+
+        root.addWidget(self._about_button([e for e, _, _ in others]))
 
         # Developer credit — small, muted, centered
         credit_lbl = QLabel("Developed by Mr. Siev E")
@@ -222,12 +216,40 @@ class Sidebar(QWidget):
         if hasattr(self, "_topic_outer"):
             self._topic_outer.setVisible(mode == "lesson")
 
+    def _action_button(self, text: str, signal) -> QPushButton:
+        """One of the bottom action buttons (Settings, Clear Chat, ...)."""
+        btn = QPushButton(text)
+        btn.setCursor(Qt.PointingHandCursor)
+        btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        btn.setStyleSheet(self._inactive_style())
+        btn.clicked.connect(signal.emit)
+        return btn
+
+    def _about_button(self, other_emojis) -> QPushButton:
+        """The About button, lined up with the buttons above it.
+
+        Windows draws ℹ️ narrower than the other emojis, so "About"
+        started further left. Measure both with the button's real font
+        and make up the difference: half as extra left padding (so the
+        icon sits in the middle of the same slot) and half as spaces
+        between the icon and the word."""
+        btn = self._action_button("ℹ️  About", self.about_requested)
+        btn.ensurePolished()            # apply the style sheet's font first
+        fm = btn.fontMetrics()
+        widest = max(fm.horizontalAdvance(e) for e in other_emojis)
+        gap = max(0, widest - fm.horizontalAdvance("ℹ️"))
+        space = max(1, fm.horizontalAdvance(" "))
+        extra_spaces = round((gap - gap // 2) / space)
+        btn.setText("ℹ️" + " " * (2 + extra_spaces) + "About")
+        btn.setStyleSheet(self._inactive_style(extra_left=gap // 2))
+        return btn
+
     @staticmethod
-    def _inactive_style():
+    def _inactive_style(extra_left: int = 0):
         """Inactive style."""
         return (
             f"QPushButton {{ background:transparent; color:{C['text_secondary']}; "
-            f"border:none; text-align:left; padding:9px 14px; "
+            f"border:none; text-align:left; padding:9px 14px 9px {14 + extra_left}px; "
             f"border-radius:8px; font-size:{F['sidebar']}pt; }}"
             f"QPushButton:hover {{ background:{C['bg_hover']}; color:{C['text_primary']}; }}"
         )
