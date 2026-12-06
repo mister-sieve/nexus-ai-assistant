@@ -12,6 +12,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
   that shows code was checked by running it
 - Answer options are shuffled so the correct answer is spread over
   A, B, C and D
+- 🏆 Final Projects under OOP in the sidebar (or type `/projects`):
+  9 project ideas in 3 levels (Beginner, Intermediate, Advanced), each
+  with what to build and which lessons it uses; students write the
+  code themselves, so there is no quiz and it is not counted in
+  progress or the report
 
 ### Changed
 - `/progress` card: title is now "របាយការណ៍នៃការសិក្សា", the "next
