@@ -87,6 +87,11 @@ TOPIC_PATTERNS: List[Tuple[Pattern[str], str]] = [
 ]
 
 START_TRIGGERS = ("/start", "/help", "help", "menu", "start", "មុខងារ")
+# Final Projects: a list of project ideas to build alone. Not a lesson:
+# no quiz, and it is not counted in progress or the report.
+PROJECT_TRIGGERS = ("/projects", "/project", "projects", "project",
+                    "final project", "final projects", "គម្រោង")
+PROJECTS_LABEL = "🏆 Final Projects"
 QUIZ_STOP_TRIGGERS = ("/stop", "stop", "/exit", "exit", "stop quiz", "បញ្ឈប់", "ឈប់")
 PROGRESS_TRIGGERS = ("/progress", "progress")
 
@@ -632,6 +637,9 @@ class LessonEngine:
         if lower in START_TRIGGERS:
             return self._render(self.lessons["/start"])
 
+        if lower in PROJECT_TRIGGERS and "/projects" in self.lessons:
+            return self._render(self.lessons["/projects"])
+
         # Exact name match: the key ("data_structures"), the key with
         # spaces ("data structures") or the displayed title ("Basic Python").
         key = self._resolve_name(text, self.lessons)
@@ -670,7 +678,7 @@ class LessonEngine:
         key written with spaces or hyphens ("file handling"), or the
         displayed title with or without its icon ("🔰 Basic Python")."""
         name = _normalize_name(text)
-        if name in available and name != "/start":
+        if name in available and not name.startswith("/"):   # not /start, /projects
             return name
         for key in TOPIC_ORDER:
             if key in available and name in (
