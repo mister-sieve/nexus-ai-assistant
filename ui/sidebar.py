@@ -9,12 +9,15 @@ from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QFontMetrics, QFont
 
 from LessonCodePython.theme import C, F
-from LessonCodePython.lesson_engine import TOPIC_KEYWORDS, TOPIC_ORDER, topic_label
+from LessonCodePython.lesson_engine import TOPIC_KEYWORDS, TOPIC_ORDER, PROJECTS_LABEL, topic_label
 from ui.icons import python_logo_pixmap
 
 # Same names as the /start menu, progress and quiz (from lesson_engine).
 # "&" is doubled because QPushButton treats a single "&" as a shortcut key.
 TOPICS = [(key, topic_label(key).replace("&", "&&")) for key in TOPIC_ORDER]
+# Shown under OOP in the topic list; opens the project ideas (not a lesson).
+PROJECTS_KEY = "final_projects"
+TOPICS.append((PROJECTS_KEY, PROJECTS_LABEL))
 
 
 def _sidebar_width() -> int:
@@ -32,6 +35,8 @@ def _build_search_index() -> dict:
     index = {}
     for key, label in TOPICS:
         terms = [label.lower()]
+        if key == PROJECTS_KEY:
+            terms += ["project", "final", "គម្រោង"]
         for keywords, topic in TOPIC_KEYWORDS:
             if topic == key:
                 terms.extend(k.lower().strip() for k in keywords)
