@@ -29,6 +29,7 @@ LESSON_WELCOME = (
 )
 
 TOPIC_QUESTIONS = {
+    "final_projects": "Final Projects",
     "basic":               "Teach me basic Python",
     "variables":           "Explain variables and data types in Python",
     "operators":           "Explain Python operators",
