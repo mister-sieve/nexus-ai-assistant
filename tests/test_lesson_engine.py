@@ -567,3 +567,35 @@ def test_restore_quiz_used_by_undo(engine):
     assert engine._quiz_state["score"] == 1
     engine.restore_quiz(None)                 # no quiz to restore: no change
     assert engine._quiz_state["index"] == 1
+
+
+# ── Final Projects: project ideas, not a lesson ─────────────────────────
+@pytest.mark.parametrize("command", ["Final Projects", "/projects", "project", "គម្រោង"])
+def test_final_projects_list(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🏆 Final Projects")
+    for name in ("Simple Calculator", "To-Do List", "Student Grade Manager"):
+        assert name in result
+
+
+def test_final_projects_not_counted_as_lesson_or_quiz(engine):
+    engine.get_response("Final Projects")
+    engine.get_response("/projects")
+    s = engine.report_summary()
+    assert engine.progress == set()
+    assert (s["done"], s["total"]) == (0, 11)        # still 11 lessons
+    assert "គ្មាន Quiz" in engine.get_response("/quiz projects")
+    assert "Final Projects" not in engine.get_response("/progress")
+    assert "Final Projects" not in engine.build_report_html()
+
+
+def test_final_projects_has_no_answer_code(engine):
+    """Students build the projects themselves: no solution code."""
+    assert "```" not in engine.get_response("/projects")
+
+
+def test_sidebar_final_projects_button_under_oop():
+    pytest.importorskip("PyQt5")
+    from ui.sidebar import TOPICS, PROJECTS_KEY
+    keys = [k for k, _ in TOPICS]
+    assert keys[-2:] == ["oop", PROJECTS_KEY]
