@@ -594,6 +594,55 @@ def test_final_projects_has_no_answer_code(engine):
     assert "```" not in engine.get_response("/projects")
 
 
+# ── Final Projects: sample code (/solution_<name>) ──────────────────────
+@pytest.mark.parametrize("command", ["/solution_calculator", "/solution calculator",
+                                     "/SOLUTION_Calculator", "/solution simple calculator",
+                                     "/solution_simple_calculator"])
+def test_solution_shows_full_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🧮 Simple Calculator: កូដគំរូ")
+    assert "សាកសរសេរដោយខ្លួនឯងសិន" in result
+    assert "```python\ndef calculate(a, b, op):" in result
+
+
+def test_solution_code_is_valid_python(engine):
+    import ast
+    for entry in engine.lessons["/solutions"].values():
+        ast.parse(entry["code"])
+
+
+def test_solution_calculator_runs(engine, monkeypatch, capsys):
+    answers = iter(["8", "+", "2", "y", "9", "/", "0", "n"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["calculator"]["code"], {})
+    out = capsys.readouterr().out
+    assert "លទ្ធផល: 10.0" in out
+    assert "មិនអាចចែកនឹង 0" in out
+
+
+@pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
+def test_solution_list(engine, command):
+    result = engine.get_response(command)
+    assert "📂 កូដគំរូនៃ Final Projects" in result
+    assert "🧮 Simple Calculator: /solution_calculator" in result
+    assert "```" not in result
+
+
+def test_solution_unknown_name(engine):
+    result = engine.get_response("/solution_rocket")
+    assert result.startswith('🤔 រកមិនឃើញកូដគំរូ "rocket"')
+    assert "/solution_calculator" in result
+
+
+def test_solution_not_counted_as_lesson(engine):
+    engine.get_response("/solution_calculator")
+    assert engine.progress == set()
+
+
+def test_final_projects_points_to_solutions(engine):
+    assert "/solution_calculator" in engine.get_response("/projects")
+
+
 def test_sidebar_final_projects_button_under_oop():
     pytest.importorskip("PyQt5")
     from ui.sidebar import TOPICS, PROJECTS_KEY
