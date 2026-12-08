@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
 [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
+## [Unreleased]
+
+### Added
+- Sample code for the Final Projects: type `/solution_calculator` (or
+  `/solution calculator`) to see the full code of a project; a bare
+  `/solution` lists the projects that have sample code
+- 🧮 Simple Calculator sample code
+
 ## [1.4.0] - November 30, 2026
 
 ### Added
