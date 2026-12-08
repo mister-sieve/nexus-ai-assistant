@@ -92,6 +92,10 @@ START_TRIGGERS = ("/start", "/help", "help", "menu", "start", "មុខងា�
 PROJECT_TRIGGERS = ("/projects", "/project", "projects", "project",
                     "final project", "final projects", "គម្រោង")
 PROJECTS_LABEL = "🏆 Final Projects"
+# Sample code for one Final Project: "/solution_calculator" or
+# "/solution calculator". A bare "/solution" lists the ones that exist.
+SOLUTION_PATTERN = re.compile(r"/solutions?(?:[\s_]+(.*))?$", re.IGNORECASE | re.DOTALL)
+SOLUTION_TIP = "👉 សាកសរសេរដោយខ្លួនឯងសិន ទើបមកមើលកូដនេះ"
 QUIZ_STOP_TRIGGERS = ("/stop", "stop", "/exit", "exit", "stop quiz", "បញ្ឈប់", "ឈប់")
 PROGRESS_TRIGGERS = ("/progress", "progress")
 
@@ -640,6 +644,10 @@ class LessonEngine:
         if lower in PROJECT_TRIGGERS and "/projects" in self.lessons:
             return self._render(self.lessons["/projects"])
 
+        solution = SOLUTION_PATTERN.match(text)
+        if solution is not None:
+            return self._show_solution(solution.group(1) or "")
+
         # Exact name match: the key ("data_structures"), the key with
         # spaces ("data structures") or the displayed title ("Basic Python").
         key = self._resolve_name(text, self.lessons)
@@ -686,6 +694,27 @@ class LessonEngine:
                     _normalize_name(topic_label(key))):
                 return key
         return None
+
+    # ── Final Projects: sample code ─────────────────────────────────
+    def _solution_list(self) -> str:
+        """Numbered list of the projects that have sample code."""
+        solutions = self.lessons.get("/solutions", {})
+        return "\n".join(f"   {num}. {entry['title']}: /solution_{key}"
+                         for num, (key, entry) in enumerate(solutions.items(), start=1))
+
+    def _show_solution(self, arg: str) -> str:
+        """Full sample code for one project, matched by its key
+        ("calculator") or its title ("Simple Calculator")."""
+        solutions = self.lessons.get("/solutions", {})
+        name = _normalize_name(arg)
+        for key, entry in solutions.items():
+            title = entry["title"].split(" ", 1)[-1]          # drop the icon
+            if name in (key, _normalize_name(title), _normalize_name(entry["title"])):
+                return (f"{entry['title']}: កូដគំរូ\n\n{SOLUTION_TIP}\n\n"
+                        f"```python\n{entry['code']}\n```")
+        head = (f'🤔 រកមិនឃើញកូដគំរូ "{arg[:40]}"\n\n' if name else "")
+        return (f"{head}📂 កូដគំរូនៃ Final Projects:\n\n{self._solution_list()}\n\n"
+                f"👉 វាយ /projects ដើម្បីមើលបញ្ជី Project ទាំងអស់")
 
     # ── Quiz mode ───────────────────────────────────────────────────
     @staticmethod
