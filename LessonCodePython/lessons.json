@@ -6,6 +6,10 @@
     "calculator": {
       "title": "🧮 Simple Calculator",
       "code": "def calculate(a, b, op):\n    \"\"\"គណនាលេខ a និង b តាមសញ្ញា op\"\"\"\n    if op == \"+\":\n        return a + b\n    elif op == \"-\":\n        return a - b\n    elif op == \"*\":\n        return a * b\n    elif op == \"/\":\n        if b == 0:                     # ការពារការចែកនឹង 0\n            return \"Error: មិនអាចចែកនឹង 0 បានទេ\"\n        return a / b\n    else:\n        return \"Error: សញ្ញាមិនត្រឹមត្រូវ\"\n\n\n# input() ទទួលអក្សរពីអ្នកប្រើ ហើយ float() បម្លែងទៅជាលេខ\nwhile True:\n    print(\"\\n=== Simple Calculator ===\")\n    a = float(input(\"បញ្ចូលលេខទី 1: \"))\n    op = input(\"ជ្រើសសញ្ញា (+, -, *, /): \")\n    b = float(input(\"បញ្ចូលលេខទី 2: \"))\n\n    result = calculate(a, b, op)\n    print(\"លទ្ធផល:\", result)\n\n    again = input(\"គណនាម្តងទៀតទេ? (y/n): \")\n    if again != \"y\":\n        print(\"👋 លាហើយ!\")\n        break"
+    },
+    "guess": {
+      "title": "🎯 Guess the Number",
+      "code": "import random                          # import ម៉ូឌុល random សម្រាប់លេខចៃដន្យ\n\nsecret = random.randint(1, 100)        # លេខចៃដន្យពី 1 ដល់ 100\ntries = 0\n\nprint(\"=== Guess the Number ===\")\nprint(\"ខ្ញុំបានជ្រើសលេខមួយពី 1 ដល់ 100។ សាកទាយមើល!\")\n\nwhile True:\n    guess = int(input(\"ទាយលេខ: \"))     # input() ទទួលអក្សរ ហើយ int() បម្លែងទៅជាលេខ\n\n    if guess < 1 or guess > 100:\n        print(\"សូមទាយលេខពី 1 ដល់ 100 ប៉ុណ្ណោះ\")\n        continue                       # មិនរាប់ជាការទាយទេ\n\n    tries += 1\n    if guess > secret:\n        print(\"📉 ធំពេក!\")\n    elif guess < secret:\n        print(\"📈 តូចពេក!\")\n    else:\n        print(f\"🎉 ត្រូវហើយ! លេខគឺ {secret}\")\n        print(f\"អ្នកទាយ {tries} ដង\")\n        break"
     }
   },
   
