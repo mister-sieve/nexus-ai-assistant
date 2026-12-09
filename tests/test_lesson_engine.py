@@ -620,11 +620,31 @@ def test_solution_calculator_runs(engine, monkeypatch, capsys):
     assert "មិនអាចចែកនឹង 0" in out
 
 
+@pytest.mark.parametrize("command", ["/solution_guess", "/solution guess the number"])
+def test_solution_guess_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🎯 Guess the Number: កូដគំរូ")
+    assert "random.randint(1, 100)" in result
+
+
+def test_solution_guess_runs(engine, monkeypatch, capsys):
+    import random
+    monkeypatch.setattr(random, "randint", lambda a, b: 42)
+    answers = iter(["150", "90", "10", "42"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["guess"]["code"], {})
+    out = capsys.readouterr().out
+    assert "សូមទាយលេខពី 1 ដល់ 100" in out
+    assert "ធំពេក" in out and "តូចពេក" in out
+    assert "អ្នកទាយ 3 ដង" in out              # 150 is out of range: not counted
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
     assert "📂 កូដគំរូនៃ Final Projects" in result
     assert "🧮 Simple Calculator: /solution_calculator" in result
+    assert "2. 🎯 Guess the Number: /solution_guess" in result
     assert "```" not in result
 
 
