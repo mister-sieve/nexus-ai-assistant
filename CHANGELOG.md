@@ -11,6 +11,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
   `/solution calculator`) to see the full code of a project; a bare
   `/solution` lists the projects that have sample code
 - 🧮 Simple Calculator sample code
+- 🎯 Guess the Number sample code
 
 ## [1.4.0] - November 30, 2026
 
