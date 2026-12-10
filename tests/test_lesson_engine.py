@@ -685,6 +685,47 @@ def test_solution_todo_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
     assert "1. Homework" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("command", ["/solution_contact", "/solution contact book"])
+def test_solution_contact_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("📒 Contact Book: កូដគំរូ")
+    assert "def load_contacts():" in result
+
+
+def _run_contact(engine, monkeypatch, answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["contact"]["code"], {})
+
+
+def test_solution_contact_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(tmp_path)                    # contacts.txt goes in a temp folder
+    _run_contact(engine, monkeypatch, [
+        "1",
+        "2", "Dara", "012111222",
+        "2", "Dara", "099",                        # same name: not added
+        "2", "Sokha", "",                          # no phone: not added
+        "2", "Sokha", "098765432",
+        "3", "ok",                                 # part of a name
+        "3", "Zz",
+        "4", "Dara", "011333444",
+        "5", "Sokha",
+        "5", "Nobody",
+        "7", "6"])
+    out = capsys.readouterr().out
+    assert "មិនទាន់មាន contact" in out
+    assert "ឈ្មោះនេះមានរួចហើយ" in out
+    assert "សូមបញ្ចូលទាំងឈ្មោះ" in out
+    assert "👤 Sokha: 098765432" in out
+    assert "រកមិនឃើញទេ" in out
+    assert "បានលុប: Sokha" in out
+    assert "រកមិនឃើញឈ្មោះនេះទេ" in out
+    assert (tmp_path / "contacts.txt").read_text(encoding="utf-8") == "Dara,011333444\n"
+
+    _run_contact(engine, monkeypatch, ["1", "6"])  # run again: loads from the file
+    assert "👤 Dara: 011333444" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
@@ -693,6 +734,7 @@ def test_solution_list(engine, command):
     assert "2. 🎯 Guess the Number: /solution_guess" in result
     assert "3. 🌡️ Temperature Converter: /solution_temperature" in result
     assert "4. ✅ To-Do List: /solution_todo" in result
+    assert "5. 📒 Contact Book: /solution_contact" in result
     assert "```" not in result
 
 
