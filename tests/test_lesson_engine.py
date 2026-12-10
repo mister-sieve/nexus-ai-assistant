@@ -639,12 +639,31 @@ def test_solution_guess_runs(engine, monkeypatch, capsys):
     assert "អ្នកទាយ 3 ដង" in out              # 150 is out of range: not counted
 
 
+@pytest.mark.parametrize("command", ["/solution_temperature", "/solution temperature converter"])
+def test_solution_temperature_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🌡️ Temperature Converter: កូដគំរូ")
+    assert "def c_to_f(c):" in result and "def f_to_c(f):" in result
+
+
+def test_solution_temperature_runs(engine, monkeypatch, capsys):
+    answers = iter(["1", "100", "2", "98.6", "5", "3"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["temperature"]["code"], {})
+    out = capsys.readouterr().out
+    assert "100.0°C = 212.0°F" in out
+    assert "98.6°F = 37.0°C" in out
+    assert "សូមជ្រើសរើស 1, 2 ឬ 3" in out
+    assert "លាហើយ" in out
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
     assert "📂 កូដគំរូនៃ Final Projects" in result
     assert "🧮 Simple Calculator: /solution_calculator" in result
     assert "2. 🎯 Guess the Number: /solution_guess" in result
+    assert "3. 🌡️ Temperature Converter: /solution_temperature" in result
     assert "```" not in result
 
 
