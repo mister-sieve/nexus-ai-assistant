@@ -16,6 +16,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
 - ✅ To-Do List sample code
 - 📒 Contact Book sample code
 - 🧠 Quiz Game sample code
+- 🎓 Student Grade Manager sample code
 
 ## [1.4.0] - November 30, 2026
 
