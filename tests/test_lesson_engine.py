@@ -726,6 +726,34 @@ def test_solution_contact_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
     assert "👤 Dara: 011333444" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("command", ["/solution_quiz", "/solution quiz", "/solution quiz game"])
+def test_solution_quiz_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🧠 Quiz Game: កូដគំរូ")
+    assert "questions = [" in result
+    assert engine._quiz_state is None              # not the app's own /quiz
+
+
+def _run_quiz_game(engine, monkeypatch, answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["quiz"]["code"], {})
+
+
+def test_solution_quiz_runs(engine, monkeypatch, capsys):
+    _run_quiz_game(engine, monkeypatch, ["b", "x", "A", "A", "c", "B"])
+    out = capsys.readouterr().out
+    assert "សូមវាយតែ A, B, C ឬ D" in out           # "x" asks again
+    assert "ចម្លើយត្រូវគឺ D" in out
+    assert "4/5 (80%)" in out and "ល្អណាស់" in out
+
+
+def test_solution_quiz_all_correct(engine, monkeypatch, capsys):
+    _run_quiz_game(engine, monkeypatch, ["B", "A", "D", "C", "B"])
+    out = capsys.readouterr().out
+    assert "5/5 (100%)" in out and "ត្រូវទាំងអស់" in out
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
@@ -735,6 +763,7 @@ def test_solution_list(engine, command):
     assert "3. 🌡️ Temperature Converter: /solution_temperature" in result
     assert "4. ✅ To-Do List: /solution_todo" in result
     assert "5. 📒 Contact Book: /solution_contact" in result
+    assert "6. 🧠 Quiz Game: /solution_quiz" in result
     assert "```" not in result
 
 
