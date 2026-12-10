@@ -657,6 +657,34 @@ def test_solution_temperature_runs(engine, monkeypatch, capsys):
     assert "លាហើយ" in out
 
 
+@pytest.mark.parametrize("command", ["/solution_todo", "/solution to-do list", "/solution_to_do_list"])
+def test_solution_todo_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("✅ To-Do List: កូដគំរូ")
+    assert "def save_tasks(tasks):" in result
+
+
+def _run_todo(engine, monkeypatch, answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["todo"]["code"], {})
+
+
+def test_solution_todo_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(tmp_path)                    # todo.txt goes in a temp folder
+    _run_todo(engine, monkeypatch, ["1", "2", "Learn Python", "2", "", "2", "Homework",
+                                    "3", "9", "3", "1", "4"])
+    out = capsys.readouterr().out
+    assert "មិនទាន់មានការងារទេ" in out
+    assert "សូមសរសេរការងារ" in out               # empty task is not added
+    assert "លេខនេះមិនមានទេ" in out
+    assert "បានលុប: Learn Python" in out
+    assert (tmp_path / "todo.txt").read_text(encoding="utf-8") == "Homework\n"
+
+    _run_todo(engine, monkeypatch, ["1", "4"])     # run again: loads from the file
+    assert "1. Homework" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
@@ -664,6 +692,7 @@ def test_solution_list(engine, command):
     assert "🧮 Simple Calculator: /solution_calculator" in result
     assert "2. 🎯 Guess the Number: /solution_guess" in result
     assert "3. 🌡️ Temperature Converter: /solution_temperature" in result
+    assert "4. ✅ To-Do List: /solution_todo" in result
     assert "```" not in result
 
 
