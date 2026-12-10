@@ -13,6 +13,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
 - 🧮 Simple Calculator sample code
 - 🎯 Guess the Number sample code
 - 🌡️ Temperature Converter sample code
+- ✅ To-Do List sample code
 
 ## [1.4.0] - November 30, 2026
 
