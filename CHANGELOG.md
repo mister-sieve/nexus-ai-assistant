@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
   `/solution` lists the projects that have sample code
 - 🧮 Simple Calculator sample code
 - 🎯 Guess the Number sample code
+- 🌡️ Temperature Converter sample code
 
 ## [1.4.0] - November 30, 2026
 
