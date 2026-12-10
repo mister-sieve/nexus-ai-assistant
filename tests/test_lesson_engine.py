@@ -754,6 +754,45 @@ def test_solution_quiz_all_correct(engine, monkeypatch, capsys):
     assert "5/5 (100%)" in out and "ត្រូវទាំងអស់" in out
 
 
+@pytest.mark.parametrize("command", ["/solution_grade", "/solution student grade manager"])
+def test_solution_grade_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🎓 Student Grade Manager: កូដគំរូ")
+    assert "class Student:" in result
+
+
+def _run_grade(engine, monkeypatch, answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["grade"]["code"], {})
+
+
+def test_solution_grade_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(tmp_path)                    # students.txt goes in a temp folder
+    _run_grade(engine, monkeypatch, [
+        "1",
+        "2", "Dara", "95",
+        "2", "Sokha", "150", "55",                 # 150 is out of range: asked again
+        "2", "Vanna", "70",
+        "3", "Dara", "71",
+        "3", "Nobody",
+        "2", "Dara",                               # same name: not added
+        "1", "4"])
+    out = capsys.readouterr().out
+    assert "មិនទាន់មានសិស្សទេ" in out
+    assert "ពិន្ទុត្រូវនៅចន្លោះ 0 ដល់ 100" in out
+    assert "Dara: ពិន្ទុ [95, 71] មធ្យម 83.0 និទ្ទេស A" in out
+    assert "Vanna: ពិន្ទុ [70] មធ្យម 70.0 និទ្ទេស B" in out
+    assert "Sokha: ពិន្ទុ [55] មធ្យម 55.0 និទ្ទេស C" in out
+    assert "រកមិនឃើញសិស្សនេះទេ" in out
+    assert "សិស្សនេះមានរួចហើយ" in out
+    assert (tmp_path / "students.txt").read_text(encoding="utf-8") == \
+        "Dara,95,71\nSokha,55\nVanna,70\n"
+
+    _run_grade(engine, monkeypatch, ["1", "4"])    # run again: loads from the file
+    assert "Dara: ពិន្ទុ [95, 71]" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
@@ -764,6 +803,7 @@ def test_solution_list(engine, command):
     assert "4. ✅ To-Do List: /solution_todo" in result
     assert "5. 📒 Contact Book: /solution_contact" in result
     assert "6. 🧠 Quiz Game: /solution_quiz" in result
+    assert "7. 🎓 Student Grade Manager: /solution_grade" in result
     assert "```" not in result
 
 
