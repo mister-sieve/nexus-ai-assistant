@@ -793,6 +793,46 @@ def test_solution_grade_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
     assert "Dara: ពិន្ទុ [95, 71]" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("command", ["/solution_bank", "/solution bank account system"])
+def test_solution_bank_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("🏦 Bank Account System: កូដគំរូ")
+    assert "class BankAccount:" in result and "self.__balance = 0" in result
+
+
+def test_solution_bank_runs(engine, monkeypatch, capsys):
+    answers = iter([
+        "1", "Dara",
+        "1", "Dara",                               # same name: not created
+        "2", "Dara", "100",
+        "3", "Dara", "150",                        # more than the balance
+        "3", "Dara", "30.5",
+        "2", "Dara", "-5",
+        "2", "Nobody",
+        "4", "Dara",
+        "9", "5"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["bank"]["code"], {})
+    out = capsys.readouterr().out
+    assert "គណនីនេះមានរួចហើយ" in out
+    assert "សមតុល្យមិនគ្រប់គ្រាន់ (មានតែ $100.00)" in out
+    assert "ចំនួនប្រាក់ត្រូវធំជាង 0" in out
+    assert "រកមិនឃើញគណនីនេះទេ" in out
+    assert "🏦 Dara: សមតុល្យ $69.50" in out
+    assert "1. ដាក់ប្រាក់ +$100.00" in out and "2. ដកប្រាក់ -$30.50" in out
+    assert "សូមជ្រើសរើសពី 1 ដល់ 5" in out
+
+
+def test_solution_bank_balance_is_private(engine):
+    scope = {}
+    code = engine.lessons["/solutions"]["bank"]["code"]
+    exec(code.split("accounts = {}")[0], scope)    # only the class
+    account = scope["BankAccount"]("Dara")
+    with pytest.raises(AttributeError):
+        account.__balance
+    assert account.get_balance() == 0
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
@@ -804,6 +844,7 @@ def test_solution_list(engine, command):
     assert "5. 📒 Contact Book: /solution_contact" in result
     assert "6. 🧠 Quiz Game: /solution_quiz" in result
     assert "7. 🎓 Student Grade Manager: /solution_grade" in result
+    assert "8. 🏦 Bank Account System: /solution_bank" in result
     assert "```" not in result
 
 
