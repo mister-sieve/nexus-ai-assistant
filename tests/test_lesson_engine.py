@@ -833,6 +833,51 @@ def test_solution_bank_balance_is_private(engine):
     assert account.get_balance() == 0
 
 
+@pytest.mark.parametrize("command", ["/solution_library", "/solution library management"])
+def test_solution_library_shows_code(engine, command):
+    result = engine.get_response(command)
+    assert result.startswith("📚 Library Management: កូដគំរូ")
+    assert "class Book(Item):" in result and "super().__init__(title)" in result
+
+
+def _run_library(engine, monkeypatch, answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    exec(engine.lessons["/solutions"]["library"]["code"], {})
+
+
+def test_solution_library_runs_and_saves(engine, monkeypatch, capsys, tmp_path):
+    monkeypatch.chdir(tmp_path)                    # library.txt goes in a temp folder
+    _run_library(engine, monkeypatch, [
+        "1",
+        "2", "Python Basics", "Dara",
+        "2", "Clean Code", "Bob",
+        "2", "", "Nobody",                         # no title: not added
+        "5",
+        "3", "1", "Sokha",
+        "3", "1", "Vanna",                         # already borrowed
+        "4", "2",                                  # not borrowed yet
+        "3", "9",                                  # no book 9
+        "5", "9", "6"])
+    out = capsys.readouterr().out
+    assert "មិនទាន់មានសៀវភៅទេ" in out
+    assert "សូមបញ្ចូលទាំងចំណងជើង" in out
+    assert "គ្មានសៀវភៅណាកំពុងត្រូវគេខ្ចីទេ" in out
+    assert "✅ Sokha បានខ្ចី Python Basics" in out
+    assert "❌ Python Basics កំពុងត្រូវ Sokha ខ្ចី" in out
+    assert "Clean Code មិនទាន់មានគេខ្ចីទេ" in out
+    assert "លេខនេះមិនមានទេ" in out
+    assert "📖 Python Basics 🔴 Sokha កំពុងខ្ចី (ដោយ Dara)" in out
+    assert "សូមជ្រើសរើសពី 1 ដល់ 6" in out
+    assert (tmp_path / "library.txt").read_text(encoding="utf-8") == \
+        "Python Basics,Dara,Sokha\nClean Code,Bob,\n"
+
+    _run_library(engine, monkeypatch, ["4", "1", "1", "6"])   # loads from the file
+    out = capsys.readouterr().out
+    assert "✅ Sokha បានសង Python Basics" in out
+    assert "📖 Python Basics 🟢 នៅទំនេរ (ដោយ Dara)" in out
+
+
 @pytest.mark.parametrize("command", ["/solution", "/solutions", "/solution_"])
 def test_solution_list(engine, command):
     result = engine.get_response(command)
@@ -845,6 +890,7 @@ def test_solution_list(engine, command):
     assert "6. 🧠 Quiz Game: /solution_quiz" in result
     assert "7. 🎓 Student Grade Manager: /solution_grade" in result
     assert "8. 🏦 Bank Account System: /solution_bank" in result
+    assert "9. 📚 Library Management: /solution_library" in result
     assert "```" not in result
 
 
@@ -861,6 +907,15 @@ def test_solution_not_counted_as_lesson(engine):
 
 def test_final_projects_points_to_solutions(engine):
     assert "/solution_calculator" in engine.get_response("/projects")
+
+
+def test_every_final_project_has_a_solution(engine):
+    """All 9 projects in /projects have sample code, in the same order."""
+    titles = [e["title"] for e in engine.lessons["/solutions"].values()]
+    assert len(titles) == 9
+    projects = engine.get_response("/projects")
+    positions = [projects.index(title) for title in titles]
+    assert positions == sorted(positions)
 
 
 def test_sidebar_final_projects_button_under_oop():
