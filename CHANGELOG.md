@@ -18,6 +18,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), and uses
 - 🧠 Quiz Game sample code
 - 🎓 Student Grade Manager sample code
 - 🏦 Bank Account System sample code
+- 📚 Library Management sample code
 
 ## [1.4.0] - November 30, 2026
 
